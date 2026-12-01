@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import Cookies from 'js-cookie';
 import { authApi } from './apiClient';
 
 const AuthContext = createContext(null);
@@ -9,7 +8,7 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('ga_token') || Cookies.get('token');
+    const token = localStorage.getItem('ga_token');
     const storedUser = localStorage.getItem('ga_user');
     if (token && storedUser) {
       setUser(JSON.parse(storedUser));
@@ -32,7 +31,6 @@ export function AuthProvider({ children }) {
     } finally {
       localStorage.removeItem('ga_token');
       localStorage.removeItem('ga_user');
-      Cookies.remove('token');
       setUser(null);
     }
   };
