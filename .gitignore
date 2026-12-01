@@ -1,3 +1,10 @@
 database/*.db
 database/*.db-shm
 database/*.db-wal
+.env
+node_modules/
+__pycache__/
+*.pyc
+/ai-service/test_gemma.py
+/pre-pull-backup-*/
+/frontend/dev-server.*.log
