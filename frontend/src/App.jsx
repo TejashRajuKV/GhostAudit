@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, NavLink, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import LoginPage from './pages/LoginPage';
+import LandingPage from './pages/LandingPage';
 import DashboardPage from './pages/DashboardPage';
 import CaseDetailPage from './pages/CaseDetailPage';
 import ReportPage from './pages/ReportPage';
@@ -22,72 +23,64 @@ function PrivateRoute({ children }) {
   return user ? children : <Navigate to="/login" replace />;
 }
 
+const NAV_ITEMS = [
+  { to: '/dashboard',   label: 'Dashboard',         icon: '◈' },
+  { to: '/report',      label: 'Audit Report',       icon: '◉' },
+  { to: '/transactions',label: 'Transactions',        icon: '⇄' },
+  { to: '/vendors',     label: 'Vendors & Risk',      icon: '⬡' },
+  { to: '/network',     label: 'Collusion Network',   icon: '⌘' },
+  { to: '/analytics',   label: 'Analytics Lab',       icon: '⌁' },
+  { to: '/copilot',     label: 'Ask Ledger',          icon: '✦' },
+  { to: '/intel',       label: 'Intel Lab',           icon: '◌' },
+  { to: '/data-entry',  label: 'Data Entry',          icon: '⊕' },
+  { to: '/readiness',   label: 'Compliance Checker',  icon: '◷' },
+];
+
 function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const { smeMode, setSmeMode, theme, setTheme } = React.useContext(ModeContext);
+  const { smeMode, setSmeMode } = React.useContext(ModeContext);
 
   const handleLogout = () => { logout(); navigate('/login'); };
 
   return (
     <div className="app-layout">
       <aside className="sidebar">
+        {/* Logo */}
         <div className="sidebar-logo">
-          <div className="logo-text">👻 GhostAudit</div>
+          <div className="logo-text">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#006b5b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/>
+            </svg>
+            GhostAudit
+          </div>
           <div className="logo-sub">AI Compliance Copilot</div>
         </div>
 
+        {/* Navigation */}
         <nav>
-          <NavLink to="/dashboard" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            🎯 Dashboard
-          </NavLink>
-          <NavLink to="/report" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            📊 Audit Report
-          </NavLink>
-          <NavLink to="/transactions" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            💸 Transactions
-          </NavLink>
-          <NavLink to="/vendors" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            🏢 Vendors & Risk
-          </NavLink>
-          <NavLink to="/network" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            🕸️ Collusion Network
-          </NavLink>
-          <NavLink to="/analytics" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            🔬 Analytics Lab
-          </NavLink>
-          <NavLink to="/copilot" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            💬 Ask Ledger
-          </NavLink>
-          <NavLink to="/intel" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            🧪 Intel Lab
-          </NavLink>
-          <NavLink to="/data-entry" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            📥 Data Entry
-          </NavLink>
-          <NavLink to="/readiness" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-            📋 Compliance Checker
-          </NavLink>
+          {NAV_ITEMS.map(item => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            >
+              <span style={{ fontSize: '1rem', lineHeight: 1 }}>{item.icon}</span>
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
 
-        <div style={{ padding: '0 16px', marginTop: 'auto', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', cursor: 'pointer', background: 'var(--surface-light)', padding: '12px', borderRadius: 8, fontWeight: 600 }}>
-            <input type="checkbox" checked={smeMode} onChange={e => setSmeMode(e.target.checked)} />
+        {/* Bottom area */}
+        <div style={{ padding: '0 12px 8px' }}>
+          <label className="sme-toggle">
+            <input type="checkbox" checked={smeMode} onChange={e => setSmeMode(e.target.checked)} style={{ accentColor: '#006b5b' }} />
             SME Simplified
-          </label>
-          
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', cursor: 'pointer', background: 'var(--surface-light)', padding: '12px', borderRadius: 8, fontWeight: 600 }}>
-            <input type="checkbox" checked={theme === 'light'} onChange={e => {
-              const newTheme = e.target.checked ? 'light' : 'dark';
-              setTheme(newTheme);
-              localStorage.setItem('theme', newTheme);
-            }} />
-            Light Mode
           </label>
         </div>
 
         <div className="sidebar-footer">
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 10 }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 10, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {user?.email}
           </div>
           <button className="btn btn-ghost btn-sm w-full" onClick={handleLogout}>
@@ -105,17 +98,17 @@ function Layout({ children }) {
 
 export default function App() {
   const [smeMode, setSmeMode] = React.useState(false);
-  const [theme, setTheme] = React.useState(localStorage.getItem('theme') || 'dark');
-  
+  const [theme] = React.useState('light');
+
   React.useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
   return (
-    <ModeContext.Provider value={{ smeMode, setSmeMode, theme, setTheme }}>
+    <ModeContext.Provider value={{ smeMode, setSmeMode, theme }}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/"      element={<LandingPage />} />
         <Route path="/dashboard" element={
           <PrivateRoute><Layout><DashboardPage /></Layout></PrivateRoute>
         } />
